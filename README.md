@@ -61,7 +61,19 @@ This project does not do any of the following:
 
 ## Policy
 
-Findings are evidence for the person who approves a server. The starter OPA policy denies `shell`, `network`, `secret_read`, and `filesystem_write` unless that server is on an allow list. The buyer reviews that policy before any gateway enforces it. The bundle itself is a later change. This document only locks that rule.
+Findings are evidence for the person who approves a server. The starter policy is in `policy/`. It denies `shell`, `network`, `secret_read`, and `filesystem_write` unless that server is on the allow list. The buyer reviews that policy before any gateway enforces it. The bundle file itself is a later change.
+
+## Markdown report
+
+`Render` in `internal/report` writes the buyer Markdown from an organisation report. The sections are, in order:
+
+1. Executive summary. Capability counts and the two combination counts.
+2. Findings. For each server: capability, confidence, file, line, and evidence.
+3. Org graph. Servers grouped by capability set, then the `secret_read+network` list and the `shell+network` list.
+4. Policy. One paragraph that points at `policy/` and says the buyer reviews that policy before enforcement.
+5. Limits. The values used, and each `not_reviewed` path with its reason.
+
+An empty findings list prints: "No findings were recorded for the reviewed files." That is not a pass. The limits section still prints. The report does not say a server is safe or malicious.
 
 ## Detectors
 
