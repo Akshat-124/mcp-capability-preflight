@@ -93,6 +93,24 @@ Data files such as `.md`, `.json`, and `.txt` are not a language scan.
 
 A finding is `observed` when the line calls a known process, network, environment, or file-write API. It is `inferred` when the line only shows a wrapper, a shell string, or a dynamic call. The evidence says why it is not `observed`. The check is line-oriented. It does not parse the file, and it does not read the machine's environment or secret files.
 
+## Scan
+
+One directory is one server. From the repository root, with no toolchain beyond Go:
+
+```
+go run ./cmd/preflight scan <path>
+```
+
+The command writes `server.json` and `report.md` in `./out`. `server.json` is the server report. `report.md` is the Markdown report. Pass `-out <dir>` to write somewhere else.
+
+Exit `0` when the scan finishes, including when findings exist. A finding does not fail the command. Exit non-zero when `<path>` is missing, unreadable, or not a directory.
+
+The command prints the limits it applied and the `not_reviewed` count. It does not execute the tree and does not install its dependencies.
+
+```
+go run ./cmd/preflight scan testdata
+```
+
 ## Workspace
 
 From the repository root:
@@ -101,4 +119,4 @@ From the repository root:
 go run ./cmd/preflight
 ```
 
-Open http://127.0.0.1:8787 and create an account. The workspace shows the sample report in `testdata/example-report.json`. It does not scan a tree yet. Accounts are stored in `data/preflight.db` on this machine. The listener binds to `127.0.0.1`. Pass `-secure-cookie` only when the process is behind HTTPS.
+Open http://127.0.0.1:8787 and create an account. The workspace shows the sample report in `testdata/example-report.json`. It does not scan a tree. Use `preflight scan` for a local directory. Accounts are stored in `data/preflight.db` on this machine. The listener binds to `127.0.0.1`. Pass `-secure-cookie` only when the process is behind HTTPS.
