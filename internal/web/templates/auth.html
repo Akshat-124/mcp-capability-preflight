@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · Preflight</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="auth-body">
+  <div class="auth-grid">
+    <section class="story">
+      <p class="kicker">MCP capability preflight</p>
+      <h1>See what a server can reach before you approve it.</h1>
+      <p class="lede">A read-only look at four reaches: shell, network, secrets, and filesystem writes. A finding means the code can do the thing. It is not a verdict.</p>
+      <ol class="caps">
+        <li><span>01</span><div><strong>shell</strong><p>Spawn a shell or another child process.</p></div></li>
+        <li><span>02</span><div><strong>network</strong><p>Open an outbound connection.</p></div></li>
+        <li><span>03</span><div><strong>secret_read</strong><p>Read environment variables or secret files.</p></div></li>
+        <li><span>04</span><div><strong>filesystem_write</strong><p>Write to the filesystem.</p></div></li>
+      </ol>
+      <p class="meta">Read only · 1000 files · 512 KiB · local accounts</p>
+    </section>
+    <section class="panel">
+      <form method="post" action="{{if eq .Mode "signup"}}/signup{{else}}/login{{end}}">
+        <nav class="switch">
+          <a href="/login" {{if eq .Mode "login"}}aria-current="page"{{end}}>Sign in</a>
+          <a href="/signup" {{if eq .Mode "signup"}}aria-current="page"{{end}}>Create account</a>
+        </nav>
+        <h2>{{.Title}}</h2>
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        {{if eq .Mode "signup"}}
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required value="{{.Name}}">
+        {{end}}
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required value="{{.Email}}">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="12" autocomplete="{{if eq .Mode "signup"}}new-password{{else}}current-password{{end}}" required>
+        {{range .Errors}}<p class="error">{{.}}</p>{{end}}
+        <button type="submit">{{if eq .Mode "signup"}}Create account{{else}}Enter workspace{{end}}</button>
+        <p class="fine">The account stays in a database on this machine. Password reset is not in this version.</p>
+      </form>
+    </section>
+  </div>
+</body>
+</html>

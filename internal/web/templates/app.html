@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace · Preflight</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="app-body">
+  <header class="bar">
+    <a class="mark" href="/app">Preflight</a>
+    <p class="who">{{.User.Name}} <span>{{.User.Email}}</span></p>
+    <form method="post" action="/logout">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button class="text" type="submit">Sign out</button>
+    </form>
+  </header>
+  <main>
+    <p class="kicker">Sample report</p>
+    <h1>{{.Lead}}</h1>
+    <p class="banner">This is the example report, not a scan of your servers. A finding means the code can do the thing.</p>
+    <section class="counts" aria-label="Servers with each capability">
+      <article><b>{{.Report.Counts.Shell}}</b><span>shell</span></article>
+      <article><b>{{.Report.Counts.Network}}</b><span>network</span></article>
+      <article><b>{{.Report.Counts.SecretRead}}</b><span>secret_read</span></article>
+      <article><b>{{.Report.Counts.FilesystemWrite}}</b><span>filesystem_write</span></article>
+    </section>
+    <section class="combos" aria-label="Capability combinations">
+      {{if .Report.Combinations.SecretReadNetwork}}
+      <p class="combo hot">Secret and network · {{join .Report.Combinations.SecretReadNetwork ", "}}</p>
+      {{else}}
+      <p class="combo quiet">No server combines secret access with outbound network.</p>
+      {{end}}
+      {{if .Report.Combinations.ShellNetwork}}
+      <p class="combo hot">Shell and network · {{join .Report.Combinations.ShellNetwork ", "}}</p>
+      {{else}}
+      <p class="combo quiet">No server combines a shell with outbound network.</p>
+      {{end}}
+    </section>
+    <section class="groups" aria-label="Servers grouped by capability set">
+      <h2>Capability sets</h2>
+      <ul>
+        {{range .Report.Groups}}
+        <li><span class="set">{{join .Capabilities " + "}}</span><span>{{join .Servers ", "}}</span></li>
+        {{end}}
+      </ul>
+    </section>
+    {{range .Report.Servers}}
+    <article class="server">
+      <header>
+        <h2>{{.Name}}</h2>
+        <p class="path">{{.Path}}</p>
+      </header>
+      {{if .Findings}}
+      <table>
+        <thead>
+          <tr><th>Confidence</th><th>Capability</th><th>Location</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+          {{range .Findings}}
+          <tr>
+            <td><span class="tag {{.Confidence}}">{{.Confidence}}</span></td>
+            <td class="cap">{{.Capability}}</td>
+            <td class="loc">{{.Path}}:{{.Line}}</td>
+            <td class="evidence">{{.Evidence}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="quiet">No findings in the reviewed files.</p>
+      {{end}}
+      {{if .NotReviewed}}
+      <h3>Not reviewed</h3>
+      <ul class="skips">
+        {{range .NotReviewed}}
+        <li><span class="loc">{{if .Path}}{{.Path}}{{else}}remainder of the tree{{end}}</span> {{reason .Reason}}</li>
+        {{end}}
+      </ul>
+      {{end}}
+      <p class="limits">Limits applied: {{.Limits.MaxFiles}} files, {{.Limits.MaxBytes}} bytes, binary probe {{.Limits.BinaryProbeBytes}} bytes.</p>
+    </article>
+    {{end}}
+  </main>
+</body>
+</html>

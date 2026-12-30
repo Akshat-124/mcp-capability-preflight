@@ -62,3 +62,13 @@ This project does not do any of the following:
 ## Policy
 
 Findings are evidence for the person who approves a server. The starter OPA policy denies `shell`, `network`, `secret_read`, and `filesystem_write` unless that server is on an allow list. The buyer reviews that policy before any gateway enforces it. The bundle itself is a later change. This document only locks that rule.
+
+## Workspace
+
+From the repository root:
+
+```
+go run ./cmd/preflight
+```
+
+Open http://127.0.0.1:8787 and create an account. The workspace shows the sample report in `testdata/example-report.json`. It does not scan a tree yet. Accounts are stored in `data/preflight.db` on this machine. The listener binds to `127.0.0.1`. Pass `-secure-cookie` only when the process is behind HTTPS.
