@@ -1,2 +1,64 @@
 # mcp-capability-preflight
-Read-only static preflight for MCP servers: reachability report and a starter OPA policy.
+
+Read-only static preflight for one MCP server tree. It reports what the code can reach, and it points at a starter OPA policy. v0 is one Go module: `github.com/Akshat-124/mcp-capability-preflight`.
+
+The scanner walks a local directory with the Go standard library. It does not execute the target, install its packages, fetch dependencies, or read live secrets. This repository stays private through v0.
+
+A finding means the code can perform that action. It is not a verdict that the server is malicious, and it is not a verdict that the server is safe.
+
+## Capabilities
+
+The scanner records only these four.
+
+| Capability | Meaning |
+| --- | --- |
+| `shell` | The code can spawn a shell or another child process. |
+| `network` | The code can open an outbound network connection. |
+| `secret_read` | The code can read environment variables or secret files. |
+| `filesystem_write` | The code can write to the filesystem. |
+
+No other capability is emitted. A language this scanner does not claim to read is not a clean result. Later issues name the languages in scope.
+
+## Confidence
+
+| Label | Meaning |
+| --- | --- |
+| `observed` | A direct call or API use. The finding includes the file and the line. |
+| `inferred` | A heuristic, such as a wrapper, a string command, or a dynamic call. The finding includes the file, the line, and why it is not `observed`. |
+| `not_reviewed` | The file or the remainder of the tree was skipped because a limit was hit. The scanner does not invent a capability for a skipped file. |
+
+`not_reviewed` is a skip record. It is not a finding capability.
+
+## Limits
+
+These are the v0 defaults. Flags come later. The report prints the values that were applied.
+
+| Limit | Default |
+| --- | --- |
+| Files visited | 1000 |
+| Bytes read from one file | 512 KiB (524288 bytes) |
+| Binary check | A file is binary when a NUL byte appears in the first 8192 bytes. |
+
+Walk rules:
+
+- Visit regular files only.
+- Do not follow a symlink that resolves outside the scan root.
+- Do not special-case dependency directories. If they exhaust the file cap, the report says the remainder was not reviewed.
+- A file larger than 512 KiB is not read. Record that path as `not_reviewed` with reason `byte_limit`.
+- A binary file is not scanned as source. Record that path as `not_reviewed` with reason `binary`.
+- When the next file would pass 1000 visited files, stop. Do not invent paths for files that were never opened. Record one skip with reason `file_limit` and print `1000` as the limit that stopped the walk.
+
+## Non-goals
+
+This project does not do any of the following:
+
+- penetration testing
+- exploit development
+- fixing the scanned code
+- installing a gateway
+- a legal or compliance sign-off
+- a claim that a server is free of malware
+
+## Policy
+
+Findings are evidence for the person who approves a server. The starter OPA policy denies `shell`, `network`, `secret_read`, and `filesystem_write` unless that server is on an allow list. The buyer reviews that policy before any gateway enforces it. The bundle itself is a later change. This document only locks that rule.
