@@ -1,5 +1,5 @@
-// Package scan walks a local tree and applies the v0 read limits.
-// It does not detect capabilities. Findings stay empty.
+// Package scan walks a local tree, applies the v0 read limits, and
+// records capability findings for the languages it claims to read.
 package scan
 
 import (
@@ -107,12 +107,20 @@ func Walk(root string, opt Options) (report.ServerReport, error) {
 			visited++
 			return nil
 		}
-		binary, err := probeBinary(path, opt)
+		content, binary, err := readFile(path, opt)
 		if err != nil {
 			return err
 		}
 		if binary {
 			doc.NotReviewed = append(doc.NotReviewed, report.Skip{Path: rel, Reason: "binary"})
+			visited++
+			return nil
+		}
+		switch kindOf(rel) {
+		case kindScanned:
+			doc.Findings = append(doc.Findings, detect(rel, content)...)
+		case kindUnsupported:
+			doc.NotReviewed = append(doc.NotReviewed, report.Skip{Path: rel, Reason: "unsupported"})
 		}
 		visited++
 		return nil
@@ -123,25 +131,22 @@ func Walk(root string, opt Options) (report.ServerReport, error) {
 	return doc, nil
 }
 
-func probeBinary(path string, opt Options) (bool, error) {
+func readFile(path string, opt Options) ([]byte, bool, error) {
 	f, err := openFile(path)
 	if err != nil {
-		return false, err
+		return nil, false, err
 	}
 	defer f.Close()
-	n := opt.BinaryProbeBytes
-	if n > opt.MaxBytes {
-		n = opt.MaxBytes
-	}
-	buf := make([]byte, n)
-	read, err := io.ReadFull(f, buf)
-	if err == io.EOF || err == io.ErrUnexpectedEOF {
-		err = nil
-	}
+	content, err := io.ReadAll(io.LimitReader(f, int64(opt.MaxBytes)))
 	if err != nil {
-		return false, err
+		return nil, false, err
 	}
-	return bytes.IndexByte(buf[:read], 0) >= 0, nil
+	probe := content
+	n := opt.BinaryProbeBytes
+	if n > len(probe) {
+		n = len(probe)
+	}
+	return content, bytes.IndexByte(probe[:n], 0) >= 0, nil
 }
 
 func normalize(opt Options) (Options, error) {

@@ -93,7 +93,7 @@
       "required": ["path", "reason"],
       "properties": {
         "path": { "type": "string" },
-        "reason": { "enum": ["byte_limit", "binary", "file_limit"] }
+        "reason": { "enum": ["byte_limit", "binary", "file_limit", "unsupported"] }
       }
     },
     "limits": {
