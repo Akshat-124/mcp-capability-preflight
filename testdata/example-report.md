@@ -56,7 +56,7 @@ None.
 
 ## Policy
 
-The starter policy is in policy/. It denies shell, network, secret_read, and filesystem_write unless that server is on the allow list. The buyer reviews that policy before any gateway enforces it.
+The starter policy is in policy/. It denies shell, network, secret_read, and filesystem_write unless that action is listed for the server in the allow list. The buyer reviews that policy before any gateway enforces it.
 
 ## Limits
 

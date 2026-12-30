@@ -61,7 +61,9 @@ This project does not do any of the following:
 
 ## Policy
 
-Findings are evidence for the person who approves a server. The starter policy is in `policy/`. It denies `shell`, `network`, `secret_read`, and `filesystem_write` unless that server is on the allow list. The buyer reviews that policy before any gateway enforces it. The bundle file itself is a later change.
+Findings are evidence for the person who approves a server. The starter policy is in `policy/`. It denies `shell`, `network`, `secret_read`, and `filesystem_write` unless that action is listed for the server in `policy/allow.json`. The list ships empty, so every action is denied until a server id is added. The buyer reviews that policy before any gateway enforces it.
+
+`go test ./internal/policy/` evaluates the bundle. The `opa` CLI is not required.
 
 ## Markdown report
 
