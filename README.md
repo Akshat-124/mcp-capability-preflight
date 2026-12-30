@@ -2,7 +2,7 @@
 
 Read-only static preflight for one MCP server tree. It reports what the code can reach, and it points at a starter OPA policy. v0 is one Go module: `github.com/Akshat-124/mcp-capability-preflight`.
 
-The scanner walks a local directory with the Go standard library. It does not execute the target, install its packages, fetch dependencies, or read live secrets. This repository stays private through v0.
+The scanner walks a local directory with the Go standard library. It does not execute the target, install its packages, fetch dependencies, or read live secrets.
 
 A finding means the code can perform that action. It is not a verdict that the server is malicious, and it is not a verdict that the server is safe.
 
