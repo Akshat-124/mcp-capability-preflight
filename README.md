@@ -119,4 +119,4 @@ From the repository root:
 go run ./cmd/preflight
 ```
 
-Open http://127.0.0.1:8787 and create an account. The workspace shows the sample report in `testdata/example-report.json`. It does not scan a tree. Use `preflight scan` for a local directory. Accounts are stored in `data/preflight.db` on this machine. The listener binds to `127.0.0.1`. Pass `-secure-cookie` only when the process is behind HTTPS.
+Open http://127.0.0.1:8787 and create an account. The page starts on the sample report in `testdata/example-report.json`. Enter one directory and scan it. The page then shows that scan. One directory is one server. The scan does not execute the tree and does not install its dependencies. A missing or unreadable path stays on the sample and shows the error. Accounts are stored in `data/preflight.db` on this machine. The listener binds to `127.0.0.1`. Pass `-secure-cookie` only when the process is behind HTTPS.

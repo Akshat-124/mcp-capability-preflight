@@ -13,6 +13,7 @@ import (
 
 	"github.com/Akshat-124/mcp-capability-preflight/internal/auth"
 	"github.com/Akshat-124/mcp-capability-preflight/internal/report"
+	"github.com/Akshat-124/mcp-capability-preflight/internal/scan"
 )
 
 const (
@@ -71,6 +72,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /signup", s.signup)
 	mux.HandleFunc("POST /logout", s.logout)
 	mux.HandleFunc("GET /app", s.app)
+	mux.HandleFunc("POST /scan", s.scanDir)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
@@ -162,6 +164,32 @@ func (s *Server) app(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
+	s.renderApp(w, r, user, s.report, "", "", false, http.StatusOK)
+}
+
+func (s *Server) scanDir(w http.ResponseWriter, r *http.Request) {
+	user, ok := s.current(r)
+	if !ok {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+	if !s.validCSRF(w, r) {
+		return
+	}
+	path := strings.TrimSpace(r.FormValue("path"))
+	if path == "" {
+		s.renderApp(w, r, user, s.report, "", "Enter a directory path.", false, http.StatusBadRequest)
+		return
+	}
+	server, err := scan.Walk(path, scan.Options{})
+	if err != nil {
+		s.renderApp(w, r, user, s.report, path, err.Error(), false, http.StatusBadRequest)
+		return
+	}
+	s.renderApp(w, r, user, report.Summarize([]report.ServerReport{server}), path, "", true, http.StatusOK)
+}
+
+func (s *Server) renderApp(w http.ResponseWriter, r *http.Request, user auth.User, doc report.OrgReport, path, scanErr string, live bool, status int) {
 	csrf, err := s.ensureCSRF(w, r)
 	if err != nil {
 		http.Error(w, "Could not start the form.", http.StatusInternalServerError)
@@ -169,14 +197,18 @@ func (s *Server) app(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
 	data := map[string]any{
 		"User":   user,
-		"Report": s.report,
-		"Lead":   lead(s.report),
+		"Report": doc,
+		"Lead":   lead(doc),
 		"CSRF":   csrf,
+		"Live":   live,
+		"Path":   path,
+		"Error":  scanErr,
 	}
 	if err := s.tmpl.ExecuteTemplate(w, "app.html", data); err != nil {
-		http.Error(w, "Could not render the workspace.", http.StatusInternalServerError)
+		return
 	}
 }
 

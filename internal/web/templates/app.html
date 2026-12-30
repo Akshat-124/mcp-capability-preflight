@@ -17,9 +17,25 @@
     </form>
   </header>
   <main>
+    <form class="scan" method="post" action="/scan">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label>Directory
+        <input name="path" value="{{.Path}}" autocomplete="off" spellcheck="false" placeholder="One server directory">
+      </label>
+      <button type="submit">Scan</button>
+    </form>
+    {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+    {{if .Live}}
+    <p class="kicker">Scan</p>
+    {{else}}
     <p class="kicker">Sample report</p>
+    {{end}}
     <h1>{{.Lead}}</h1>
+    {{if .Live}}
+    <p class="banner">This is a scan of {{.Path}}. A finding means the code can do the thing. The scan does not run the code.</p>
+    {{else}}
     <p class="banner">This is the example report, not a scan of your servers. A finding means the code can do the thing.</p>
+    {{end}}
     <section class="counts" aria-label="Servers with each capability">
       <article><b>{{.Report.Counts.Shell}}</b><span>shell</span></article>
       <article><b>{{.Report.Counts.Network}}</b><span>network</span></article>
