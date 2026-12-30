@@ -77,6 +77,81 @@ func TestWrongPasswordAndDuplicateEmail(t *testing.T) {
 	}
 }
 
+func TestScanReplacesTheSample(t *testing.T) {
+	site := testSite(t)
+	client := testClient()
+	body := get(t, client, site.URL+"/signup")
+	post(t, client, site.URL+"/signup", url.Values{
+		"csrf":     {csrfToken(t, body)},
+		"name":     {"Asha"},
+		"email":    {"asha@example.com"},
+		"password": {"correct-horse-battery"},
+	}, true)
+	page := get(t, client, site.URL+"/app")
+	root := moduleRoot(t)
+	status, body := post(t, client, site.URL+"/scan", url.Values{
+		"csrf": {csrfToken(t, page)},
+		"path": {filepath.Join(root, "testdata")},
+	}, false)
+	if status != http.StatusOK {
+		t.Fatalf("scan status %d body %.400q", status, body)
+	}
+	if strings.Contains(body, "Sample report") || strings.Contains(body, "ledger-mcp") {
+		t.Fatal("live scan still showed the sample")
+	}
+	for _, want := range []string{"This is a scan of", "testdata", "fixtures/other.rb", "Language is outside the v0 scan set", "The scan does not run the code."} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("scan page missing %q", want)
+		}
+	}
+	lower := strings.ToLower(body)
+	for _, word := range []string{"safe", "malicious"} {
+		if strings.Contains(lower, word) {
+			t.Fatalf("scan page contains %q", word)
+		}
+	}
+}
+
+func TestScanMissingPathKeepsTheSample(t *testing.T) {
+	site := testSite(t)
+	client := testClient()
+	body := get(t, client, site.URL+"/signup")
+	post(t, client, site.URL+"/signup", url.Values{
+		"csrf":     {csrfToken(t, body)},
+		"name":     {"Asha"},
+		"email":    {"asha@example.com"},
+		"password": {"correct-horse-battery"},
+	}, true)
+	page := get(t, client, site.URL+"/app")
+	status, body := post(t, client, site.URL+"/scan", url.Values{
+		"csrf": {csrfToken(t, page)},
+		"path": {filepath.Join(t.TempDir(), "missing")},
+	}, false)
+	if status != http.StatusBadRequest || !strings.Contains(body, "Sample report") || !strings.Contains(body, "ledger-mcp") {
+		t.Fatalf("missing path status %d body %.300q", status, body)
+	}
+	if strings.Contains(body, "This is a scan of") {
+		t.Fatal("failed scan was labeled as a scan")
+	}
+}
+
+func TestScanRequiresLogin(t *testing.T) {
+	site := testSite(t)
+	client := testClient()
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	res, err := client.PostForm(site.URL+"/scan", url.Values{"path": {"testdata"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusSeeOther {
+		t.Fatalf("status %d", res.StatusCode)
+	}
+	if loc := res.Header.Get("Location"); loc != "/login" {
+		t.Fatalf("location %s", loc)
+	}
+}
+
 func TestStylesheetIsServed(t *testing.T) {
 	site := testSite(t)
 	res, err := http.Get(site.URL + "/static/app.css")
