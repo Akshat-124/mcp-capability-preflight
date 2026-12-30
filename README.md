@@ -63,6 +63,22 @@ This project does not do any of the following:
 
 Findings are evidence for the person who approves a server. The starter OPA policy denies `shell`, `network`, `secret_read`, and `filesystem_write` unless that server is on an allow list. The buyer reviews that policy before any gateway enforces it. The bundle itself is a later change. This document only locks that rule.
 
+## Detectors
+
+v0 reads source in these languages only:
+
+- Go (`.go`)
+- Python (`.py`)
+- JavaScript (`.js`, `.mjs`, `.cjs`, `.jsx`)
+- TypeScript (`.ts`, `.tsx`)
+- shell (`.sh`, `.bash`)
+
+Any other programming language is not scanned. The walk records that file as `not_reviewed` with reason `unsupported`. An empty findings list does not mean that file is clean.
+
+Data files such as `.md`, `.json`, and `.txt` are not a language scan.
+
+A finding is `observed` when the line calls a known process, network, environment, or file-write API. It is `inferred` when the line only shows a wrapper, a shell string, or a dynamic call. The evidence says why it is not `observed`. The check is line-oriented. It does not parse the file, and it does not read the machine's environment or secret files.
+
 ## Workspace
 
 From the repository root:

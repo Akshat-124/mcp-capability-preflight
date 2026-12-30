@@ -43,6 +43,8 @@ func New(store *auth.Store, doc report.OrgReport, secureCookie bool) (*Server, e
 				return "Larger than the byte cap"
 			case "file_limit":
 				return "File cap stopped the walk"
+			case "unsupported":
+				return "Language is outside the v0 scan set"
 			default:
 				return reason
 			}
