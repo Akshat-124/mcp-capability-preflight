@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Akshat-124/mcp-capability-preflight/schema/report.schema.json",
+  "title": "OrgReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["servers", "counts", "combinations", "groups"],
+  "properties": {
+    "servers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/server" }
+    },
+    "counts": { "$ref": "#/$defs/counts" },
+    "combinations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["secret_read+network", "shell+network"],
+      "properties": {
+        "secret_read+network": { "$ref": "#/$defs/nameList" },
+        "shell+network": { "$ref": "#/$defs/nameList" }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capabilities", "servers"],
+        "properties": {
+          "capabilities": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/capability" },
+            "uniqueItems": true
+          },
+          "servers": { "$ref": "#/$defs/nameList" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "capability": {
+      "enum": ["shell", "network", "secret_read", "filesystem_write"]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shell", "network", "secret_read", "filesystem_write"],
+      "properties": {
+        "shell": { "type": "integer", "minimum": 0 },
+        "network": { "type": "integer", "minimum": 0 },
+        "secret_read": { "type": "integer", "minimum": 0 },
+        "filesystem_write": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "nameList": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "server": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "path", "findings", "not_reviewed", "limits"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "not_reviewed": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/skip" }
+        },
+        "limits": { "$ref": "#/$defs/limits" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability", "confidence", "path", "line", "evidence"],
+      "properties": {
+        "capability": { "$ref": "#/$defs/capability" },
+        "confidence": { "enum": ["observed", "inferred"] },
+        "path": { "type": "string", "minLength": 1 },
+        "line": { "type": "integer", "minimum": 1 },
+        "evidence": { "type": "string", "minLength": 1, "maxLength": 240 }
+      }
+    },
+    "skip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "reason"],
+      "properties": {
+        "path": { "type": "string" },
+        "reason": { "enum": ["byte_limit", "binary", "file_limit"] }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_files", "max_bytes", "binary_probe_bytes"],
+      "properties": {
+        "max_files": { "type": "integer", "minimum": 1 },
+        "max_bytes": { "type": "integer", "minimum": 1 },
+        "binary_probe_bytes": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

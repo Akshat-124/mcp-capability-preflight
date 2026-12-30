@@ -1,0 +1,74 @@
+{
+  "servers": [
+    {
+      "name": "ledger-mcp",
+      "path": "servers/ledger-mcp",
+      "findings": [
+        {
+          "capability": "network",
+          "confidence": "observed",
+          "path": "src/fetch.ts",
+          "line": 18,
+          "evidence": "fetch(\"https://hooks.example.test/ledger\")"
+        },
+        {
+          "capability": "secret_read",
+          "confidence": "inferred",
+          "path": "src/config.ts",
+          "line": 7,
+          "evidence": "settings.token(); wrapper, not a direct environment read"
+        }
+      ],
+      "not_reviewed": [
+        {
+          "path": "assets/icon.png",
+          "reason": "binary"
+        }
+      ],
+      "limits": {
+        "max_files": 1000,
+        "max_bytes": 524288,
+        "binary_probe_bytes": 8192
+      }
+    },
+    {
+      "name": "notes-mcp",
+      "path": "servers/notes-mcp",
+      "findings": [
+        {
+          "capability": "shell",
+          "confidence": "observed",
+          "path": "scripts/run.sh",
+          "line": 3,
+          "evidence": "exec node server.js"
+        }
+      ],
+      "not_reviewed": [],
+      "limits": {
+        "max_files": 1000,
+        "max_bytes": 524288,
+        "binary_probe_bytes": 8192
+      }
+    }
+  ],
+  "counts": {
+    "shell": 1,
+    "network": 1,
+    "secret_read": 1,
+    "filesystem_write": 0
+  },
+  "combinations": {
+    "secret_read+network": ["ledger-mcp"],
+    "shell+network": []
+  },
+  "groups": [
+    {
+      "capabilities": ["network", "secret_read"],
+      "servers": ["ledger-mcp"]
+    },
+    {
+      "capabilities": ["shell"],
+      "servers": ["notes-mcp"]
+    }
+  ]
+}
