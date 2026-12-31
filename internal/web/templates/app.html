@@ -9,7 +9,7 @@
 </head>
 <body class="app-body">
   <header class="bar">
-    <a class="mark" href="/app">Preflight</a>
+    <a class="mark" href="/app"><span class="sigil" aria-hidden="true"></span>Preflight</a>
     <p class="who">{{.User.Name}} <span>{{.User.Email}}</span></p>
     <form method="post" action="/logout">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
@@ -37,10 +37,10 @@
     <p class="banner">This is the example report, not a scan of your servers. A finding means the code can do the thing.</p>
     {{end}}
     <section class="counts" aria-label="Servers with each capability">
-      <article><b>{{.Report.Counts.Shell}}</b><span>shell</span></article>
-      <article><b>{{.Report.Counts.Network}}</b><span>network</span></article>
-      <article><b>{{.Report.Counts.SecretRead}}</b><span>secret_read</span></article>
-      <article><b>{{.Report.Counts.FilesystemWrite}}</b><span>filesystem_write</span></article>
+      <article class="{{if gt .Report.Counts.Shell 0}}on{{end}}"><b>{{.Report.Counts.Shell}}</b><span>shell</span></article>
+      <article class="{{if gt .Report.Counts.Network 0}}on{{end}}"><b>{{.Report.Counts.Network}}</b><span>network</span></article>
+      <article class="{{if gt .Report.Counts.SecretRead 0}}on{{end}}"><b>{{.Report.Counts.SecretRead}}</b><span>secret_read</span></article>
+      <article class="{{if gt .Report.Counts.FilesystemWrite 0}}on{{end}}"><b>{{.Report.Counts.FilesystemWrite}}</b><span>filesystem_write</span></article>
     </section>
     <section class="combos" aria-label="Capability combinations">
       {{if .Report.Combinations.SecretReadNetwork}}
